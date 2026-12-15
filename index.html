@@ -1,0 +1,677 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Prakriti Sharma — Robotics, Hardware &amp; AI Playground</title>
+  <meta name="description" content="Prakriti Sharma — Interactive robotics, embedded hardware, automation, and multi-agent AI portfolio." />
+  <meta name="theme-color" content="#041517" />
+  <meta name="color-scheme" content="dark" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="/src/style.css" />
+</head>
+<body>
+  <div id="cursor-halo" aria-hidden="true"></div>
+  <div id="cursor-dot" aria-hidden="true"></div>
+  <canvas class="pcb" aria-hidden="true"></canvas>
+
+  <!-- ── POWER-ON BOOT GATE ── -->
+  <div class="gate" role="dialog" aria-modal="true" aria-labelledby="gate-title">
+    <canvas class="gate-wave" aria-hidden="true"></canvas>
+
+    <div class="gate-floaters" aria-hidden="true">
+      <span class="floater f1">⚡ Ultrasonic</span>
+      <span class="floater f2">🤖 3 AI Agents</span>
+      <span class="floater f3">💡 Smart Arduino</span>
+      <span class="floater f4">🎮 Scratchathon</span>
+      <span class="floater f5">🎨 Teal Mode: Max</span>
+    </div>
+
+    <div class="gate-card">
+      <div class="gate-mini-cat" aria-hidden="true">
+        <svg viewBox="0 0 96 84" width="94" height="82">
+          <!-- Swishing mini tail -->
+          <path class="cat-tail" d="M72 62 Q88 52 84 36" fill="none" stroke="#2dd4bf" stroke-width="5.5" stroke-linecap="round" />
+          <!-- Perky Ears -->
+          <g class="cat-ear-l">
+            <polygon points="22,36 25,12 41,26" fill="#2dd4bf" stroke="#ecfdf5" stroke-width="1.8" stroke-linejoin="round" />
+            <polygon points="26,32 28,18 37,27" fill="#fb7185" opacity="0.7" />
+          </g>
+          <g class="cat-ear-r">
+            <polygon points="74,36 71,12 55,26" fill="#2dd4bf" stroke="#ecfdf5" stroke-width="1.8" stroke-linejoin="round" />
+            <polygon points="70,32 68,18 59,27" fill="#fb7185" opacity="0.7" />
+          </g>
+          <!-- Cute Round Head -->
+          <ellipse cx="48" cy="48" rx="28" ry="24" fill="#14b8a6" stroke="#ecfdf5" stroke-width="2" />
+          <!-- Rosy Blush -->
+          <ellipse cx="29" cy="52" rx="4.5" ry="2.6" fill="#fb7185" opacity="0.65" />
+          <ellipse cx="67" cy="52" rx="4.5" ry="2.6" fill="#fb7185" opacity="0.65" />
+          <!-- Sparkly Eyes -->
+          <g class="cat-eye-blink">
+            <circle cx="37" cy="44" r="5.5" fill="#041517" />
+            <circle class="mini-pupil" cx="38" cy="43" r="2.2" fill="#ecfdf5" />
+            <circle cx="59" cy="44" r="5.5" fill="#041517" />
+            <circle class="mini-pupil" cx="60" cy="43" r="2.2" fill="#ecfdf5" />
+          </g>
+          <!-- Cute Nose & :3 Mouth -->
+          <polygon points="46,49 50,49 48,52" fill="#fb7185" />
+          <path d="M41 54 Q44.5 58 48 54 Q51.5 58 55 54" fill="none" stroke="#041517" stroke-width="2" stroke-linecap="round" />
+          <!-- Tiny Whiskers -->
+          <path d="M16 47 L25 49 M16 53 L25 52 M80 47 L71 49 M80 53 L71 52" stroke="#ecfdf5" stroke-width="1.4" stroke-linecap="round" opacity="0.8" />
+        </svg>
+      </div>
+
+      <button type="button" class="gate-audio-pill mono" id="gate-audio-pill">
+        <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span id="gate-audio-lbl">Tap for Synth Sparkle ♪</span>
+      </button>
+
+      <h2 id="gate-title" class="gate-title">Welcome to Prakriti&rsquo;s Lab <span class="wave-hand">👋</span></h2>
+      <p class="gate-sub">Warning: contains 100% teal &amp; unregulated Arduino enthusiasm.</p>
+      <p class="gate-desc">Live sensor toys, a 3-agent AI squad, a playable Scratchathon mini-game, and zero boring PDF slides.</p>
+
+      <div class="gate-actions" id="gate-btn-slot">
+        <button type="button" class="btn btn-solid btn-pulse" data-enter="sound" id="gate-enter-btn">⚡ Yes, power it on!</button>
+        <button type="button" class="btn btn-line" id="gate-runaway-btn">Nah, I hate fun</button>
+      </div>
+      <p class="gate-whisper mono" id="gate-whisper">Nice try 👀 My ultrasonic sensor has better reflexes than you!</p>
+      <p class="gate-hint mono"><kbd>Enter</kbd> power on · <kbd>Esc</kbd> quick enter</p>
+    </div>
+
+    <div class="boot-seq" hidden>
+      <span class="gate-badge mono"><i></i>Powering Up Bench…</span>
+      <div class="boot-bar"><i class="boot-fill"></i></div>
+      <ul class="boot-list"></ul>
+    </div>
+
+    <button type="button" class="film-skip mono" hidden>Skip &rarr;</button>
+  </div>
+
+  <!-- ── NAVBAR ── -->
+  <header class="nav">
+    <a href="#top" class="brand">
+      <span class="brand-chip">PS</span>
+      <span>Prakriti Sharma</span>
+    </a>
+
+    <nav aria-label="Primary">
+      <ul class="nav-links" id="nav-links">
+        <li><a href="#about">About</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#arcade">Arcade</a></li>
+        <li><a href="#skills">Circuit</a></li>
+        <li><a href="#log">Milestones</a></li>
+        <li><a href="#contact">Connect</a></li>
+      </ul>
+    </nav>
+
+    <div class="nav-tools">
+      <button type="button" class="replay-pill" id="replay-intro-btn" title="Replay Start Screen">Intro ✦</button>
+      <a href="#arcade" class="arcade-pill">Play Mini-Game</a>
+      <button type="button" class="sound-toggle" aria-pressed="false" title="Toggle Sound (M)">
+        <span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+        <span class="sr-only">Toggle Sound</span>
+      </button>
+      <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="nav-links">
+        <span></span><span></span><span class="sr-only">Menu</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ── FLOATING QUICK DOCK ── -->
+  <nav class="dock" aria-label="Quick sections">
+    <a href="#top" class="is-on">00 Lab</a>
+    <a href="#about">01 Bio</a>
+    <a href="#projects">02 Builds</a>
+    <a href="#arcade">03 Game</a>
+    <a href="#skills">04 Circuit</a>
+    <a href="#log">05 Log</a>
+    <button type="button" class="dock-spark" id="dock-confetti">Spark ✦</button>
+  </nav>
+
+  <main>
+    <!-- ── 00 HERO + INTERACTIVE ROBOT MASCOT ── -->
+    <section id="top" class="wrap hero" data-sec="top">
+      <div class="hero-copy">
+        <p class="eyebrow mono hero-stagger" style="--d:0"><span class="dot"></span>Robotics · Embedded Systems · Multi-Agent AI</p>
+        <h1 class="hero-name hero-stagger" style="--d:1">
+          <span class="hn-word">Prakriti</span> <span class="accent hn-word">Sharma<i class="type-caret" aria-hidden="true"></i></span>
+        </h1>
+        <p class="hero-lede hero-stagger" style="--d:2">I wire sensors until something works (without catching fire) and teach AI agents to do my overthinking for me.</p>
+        <div class="hero-meta mono hero-stagger" style="--d:3">
+          <span>Panchkula, Haryana</span>
+          <span class="status"><i></i>Open to cool builds &amp; hackathons</span>
+        </div>
+        <div class="hero-stickers hero-stagger" style="--d:4">
+          <button type="button" class="sticker s-mint" data-spark="Certified big-brain moment: Patent Secured! ⚡">⚡ Patent Secured</button>
+          <button type="button" class="sticker s-coral" data-spark="Survived ATL Marathon Top 10 without melting an LED! 🏆">🏆 ATL Top 10</button>
+          <button type="button" class="sticker s-violet" data-spark="Taught AI agents to talk &amp; built Scratch games at NST! 🤖">🤖 NST AI + Games</button>
+        </div>
+        <div class="hero-cta hero-stagger" style="--d:5">
+          <a class="btn btn-solid" href="#projects">Poke the Prototypes</a>
+          <a class="btn btn-line" href="#arcade">Play Sensor Arcade</a>
+          <a class="btn btn-line" href="#contact">Say Hello</a>
+        </div>
+        <a class="hero-scroll mono hero-stagger" style="--d:6" href="#about">
+          <span class="scroll-pill"><i></i></span>
+          <span>Scroll down (the kitty demands it)</span>
+        </a>
+      </div>
+
+      <aside class="cat-stage hero-stagger" style="--d:2" aria-label="Interactive animated cat companion">
+        <div class="cat-bubble" id="cat-bubble"><span id="cat-mood">😻</span> Move your cursor—kitty follows &amp; reacts!</div>
+        <div class="cat-mover" id="cat-mover">
+        <svg class="cat-svg" id="cat-svg" viewBox="0 0 240 225" role="button" tabindex="0" aria-label="Pet MEOW-3000">
+          <!-- Teal Cushion Pad -->
+          <ellipse cx="120" cy="198" rx="76" ry="13" fill="rgba(45, 212, 191, 0.16)" stroke="rgba(94, 234, 212, 0.38)" stroke-width="2" />
+
+          <!-- Swishing Tail -->
+          <path class="cat-tail-hero" d="M162 172 Q206 154 202 114 Q200 98 188 104" fill="none" stroke="#2dd4bf" stroke-width="13" stroke-linecap="round" />
+          <path class="cat-tail-hero" d="M188 104 Q194 98 197 104" fill="none" stroke="#ecfdf5" stroke-width="7" stroke-linecap="round" />
+
+          <!-- Chubby Seated Body -->
+          <ellipse cx="120" cy="154" rx="54" ry="44" fill="#0d9488" stroke="#5eead4" stroke-width="3" />
+          <!-- Cream Belly Patch -->
+          <ellipse cx="120" cy="160" rx="30" ry="26" fill="#ecfdf5" opacity="0.92" />
+
+          <!-- Waving Cute Paws -->
+          <ellipse class="cat-paw-l" cx="84" cy="162" rx="14" ry="11" fill="#2dd4bf" stroke="#ecfdf5" stroke-width="2.4" />
+          <ellipse class="cat-paw-r" cx="156" cy="162" rx="14" ry="11" fill="#2dd4bf" stroke="#ecfdf5" stroke-width="2.4" />
+
+          <!-- Twitching Cat Ears -->
+          <g class="cat-ear-l">
+            <polygon points="64,74 68,26 104,52" fill="#2dd4bf" stroke="#ecfdf5" stroke-width="3" stroke-linejoin="round" />
+            <polygon points="73,65 76,37 97,53" fill="#fb7185" opacity="0.72" />
+          </g>
+          <g class="cat-ear-r">
+            <polygon points="176,74 172,26 136,52" fill="#2dd4bf" stroke="#ecfdf5" stroke-width="3" stroke-linejoin="round" />
+            <polygon points="167,65 164,37 143,53" fill="#fb7185" opacity="0.72" />
+          </g>
+
+          <!-- Cute Cat Head -->
+          <ellipse cx="120" cy="88" rx="58" ry="48" fill="#14b8a6" stroke="#ecfdf5" stroke-width="3" />
+          <!-- Forehead Stripes -->
+          <path d="M120 42 V54 M108 44 L111 55 M132 44 L129 55" stroke="#042f2e" stroke-width="3.2" stroke-linecap="round" opacity="0.55" />
+
+          <!-- Rosy Blush Cheeks -->
+          <ellipse class="cat-blush" cx="80" cy="99" rx="10" ry="5.5" fill="#fb7185" opacity="0.65" />
+          <ellipse class="cat-blush" cx="160" cy="99" rx="10" ry="5.5" fill="#fb7185" opacity="0.65" />
+
+          <!-- Big Sparkly Tracking Eyes -->
+          <g class="cat-eye-blink">
+            <g id="eye-l" transform="translate(95, 83)">
+              <circle cx="0" cy="0" r="12.5" fill="#041517" />
+              <circle class="pupil" cx="2" cy="-2" r="5" fill="#ecfdf5" />
+              <circle cx="-4" cy="4" r="2.2" fill="#5eead4" />
+            </g>
+            <g id="eye-r" transform="translate(145, 83)">
+              <circle cx="0" cy="0" r="12.5" fill="#041517" />
+              <circle class="pupil" cx="2" cy="-2" r="5" fill="#ecfdf5" />
+              <circle cx="-4" cy="4" r="2.2" fill="#5eead4" />
+            </g>
+          </g>
+
+          <!-- Tiny Pink Nose & Happy :3 Mouth -->
+          <polygon points="116,94 124,94 120,99" fill="#fb7185" />
+          <path id="cat-mouth" d="M107 103 Q113.5 111 120 103 Q126.5 111 133 103" fill="none" stroke="#041517" stroke-width="3" stroke-linecap="round" />
+
+          <!-- Cute Whiskers -->
+          <path d="M48 86 L68 90 M46 98 L68 98 M192 86 L172 90 M194 98 L172 98" stroke="#ecfdf5" stroke-width="2.2" stroke-linecap="round" opacity="0.85" />
+
+          <!-- Collar & Gold Bell -->
+          <path d="M84 129 Q120 140 156 129" fill="none" stroke="#fbbf24" stroke-width="5.5" stroke-linecap="round" />
+          <circle class="cat-bell" cx="120" cy="138" r="7.5" fill="#fbbf24" stroke="#92400e" stroke-width="2" />
+        </svg>
+        </div>
+        <div class="cat-controls">
+          <button type="button" class="cat-chip" data-cat="pet">Pet Kitty 💖</button>
+          <button type="button" class="cat-chip" data-cat="joke">Meow a Joke 😹</button>
+          <button type="button" class="cat-chip" data-cat="party">Catnip Zoomies 🐾⚡</button>
+        </div>
+      </aside>
+    </section>
+
+    <!-- ── 01 ABOUT ── -->
+    <section id="about" class="section" data-sec="about">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="eyebrow mono"><span class="dot"></span>01 — Builder Profile</p>
+          <h2 class="h2">Hardware meets intelligent software.</h2>
+          <p class="lede">Turning sensors, microcontrollers, and AI agents into practical systems that work in the real world.</p>
+        </header>
+
+        <div class="about-grid">
+          <div class="crew-frame reveal" data-tilt>
+            <img class="crew-photo" src="/images/prakriti-portrait.jpg" alt="Prakriti Sharma" loading="lazy" />
+            <div class="crew-badge">
+              <span>Panchkula, IN</span>
+              <b>Robotics &amp; AI</b>
+            </div>
+          </div>
+
+          <div class="about-right">
+            <div class="prose reveal">
+              <p>My name is <strong>Prakriti Sharma</strong>. Having completed my senior secondary education (PCM) at Hansraj Public School, Panchkula, I focus strongly on <strong>robotics, automation, and embedded systems</strong>—driven by building solutions that improve accuracy, efficiency, and everyday safety.</p>
+              <p>Beyond academics, I design hands-on prototypes combining electronics, ultrasonic &amp; load-cell sensors, and embedded programming—alongside exploring <strong>Personal &amp; Multi-Agent AI</strong>, <strong>Scratch game development</strong>, <strong>Spark AR</strong>, and <strong>Blender 3D</strong>.</p>
+            </div>
+
+            <div class="edu-cards reveal">
+              <article class="edu-card">
+                <span class="mono">2013 – 2024</span>
+                <h3>Hansraj Public School</h3>
+                <p>10th Passed Out · Honored with Star Achiever Award</p>
+                <a href="https://drive.google.com/file/d/1_rZ76pU2M4Ld1iHNx50nk9nvlZ4i3LV5/view?usp=sharing" target="_blank" rel="noopener">View 10th proof ↗</a>
+              </article>
+              <article class="edu-card">
+                <span class="mono">2024 – 2026</span>
+                <h3>Hansraj Public School</h3>
+                <p>12th PCM (Result Awaited) · Patent Secured &amp; Skill Expo</p>
+              </article>
+              <article class="edu-card">
+                <span class="mono">2026</span>
+                <h3>Newton School of Technology</h3>
+                <p>Headstart AI Systems &amp; Scratchathon-2026 Hackathon</p>
+              </article>
+            </div>
+
+            <dl class="stats reveal">
+              <div><dt class="mono">Projects Built</dt><dd data-count="6">06</dd></div>
+              <div><dt class="mono">Patent Secured</dt><dd data-count="1">01</dd></div>
+              <div><dt class="mono">NST Certificates</dt><dd data-count="3">03</dd></div>
+              <div><dt class="mono">Years Building</dt><dd data-count="5">05</dd></div>
+            </dl>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── MARQUEE ── -->
+    <div class="band" aria-hidden="true">
+      <div class="band-row">
+        <span>Robotics <i>✦</i> Ultrasonic Sensing <i>✦</i> Load Cells <i>✦</i> Arduino Smart Lamp <i>✦</i> Theft-Alert Table <i>✦</i> Multi-Agent AI <i>✦</i> Scratchathon 2026 <i>✦</i> Spark AR &amp; Blender <i>✦</i> </span>
+        <span>Robotics <i>✦</i> Ultrasonic Sensing <i>✦</i> Load Cells <i>✦</i> Arduino Smart Lamp <i>✦</i> Theft-Alert Table <i>✦</i> Multi-Agent AI <i>✦</i> Scratchathon 2026 <i>✦</i> Spark AR &amp; Blender <i>✦</i> </span>
+      </div>
+    </div>
+
+    <!-- ── 02 INTERACTIVE PROJECTS WORKBENCH ── -->
+    <section id="projects" class="section" data-sec="projects">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="eyebrow mono"><span class="dot"></span>02 — Interactive Workbench</p>
+          <h2 class="h2">Play with the prototypes.</h2>
+          <p class="lede">Every project below includes its real build photos or certificates—plus a live interactive simulation you can test right here.</p>
+        </header>
+
+        <div class="projects-stack">
+          <!-- PROJECT 1: Height & Weight + Live Ultrasonic Gantry -->
+          <article class="proj-card reveal">
+            <div class="proj-info">
+              <span class="proj-tag">Hardware Build 01 · Health &amp; Clinics</span>
+              <h3>Digitalized Height &amp; Weight Measurement System</h3>
+              <p>Automatically measures a person&rsquo;s height and weight with high accuracy and displays real-time digital results—eliminating manual errors in schools and clinics.</p>
+              <ul class="proj-bullets">
+                <li>Ultrasonic height detection</li>
+                <li>Precision load-cell weight</li>
+                <li>Real-time digital display</li>
+                <li>Compact &amp; low-effort setup</li>
+              </ul>
+              <ul class="stack-pills">
+                <li>Ultrasonic Sensor</li><li>Load Cell</li><li>Embedded C</li><li>System Integration</li>
+              </ul>
+              <div class="proj-actions">
+                <a class="btn btn-solid" href="https://www.youtube.com/watch?v=NlqawBTjE_c" target="_blank" rel="noopener">Watch Working Video ↗</a>
+                <button type="button" class="btn btn-line" data-modal-img="/images/project-height-weight.jpg" data-modal-cap="Digitalized Height &amp; Weight System — Prototype &amp; Exhibition Demo">Inspect Build Photos</button>
+              </div>
+            </div>
+
+            <div class="proj-sim">
+              <div class="sim-title">
+                <span>LIVE ULTRASONIC GANTRY SIM</span>
+                <span id="sim-h-lbl">165 cm · 58 kg</span>
+              </div>
+              <div class="gantry-viz">
+                <span class="gantry-sensor">HC-SR04 @ 200cm</span>
+                <span class="gantry-beam" id="gantry-beam" style="height: 24px;"></span>
+                <div class="gantry-person" id="gantry-person" style="height: 76px;"></div>
+              </div>
+              <label class="mono" style="color:var(--dim);font-size:0.62rem;">
+                Adjust Subject Height (cm)
+                <input id="sim-height" class="sim-slider" type="range" min="110" max="195" value="165" />
+              </label>
+              <label class="mono" style="color:var(--dim);font-size:0.62rem;">
+                Adjust Load Cell Mass (kg)
+                <input id="sim-weight" class="sim-slider" type="range" min="25" max="110" value="58" />
+              </label>
+              <div class="lcd-row">
+                <div class="lcd-cell"><span>Echo Time</span><b id="sim-echo">2.04 ms</b></div>
+                <div class="lcd-cell"><span>Head Gap</span><b id="sim-gap">35 cm</b></div>
+                <div class="lcd-cell"><span>BMI</span><b id="sim-bmi">21.3</b></div>
+              </div>
+            </div>
+          </article>
+
+          <!-- PROJECT 2: Automatic Lamp & Safety Table + Live LDR/Tamper Sim -->
+          <article class="proj-card reveal">
+            <div class="proj-info">
+              <span class="proj-tag">Hardware Build 02 · Smart Automation &amp; Security</span>
+              <h3>Automatic Lamp &amp; Safety Table</h3>
+              <p>Automatically turns off lights when the room is bright (so nobody yells &ldquo;do you think electricity is free?!&rdquo;) and triggers an alert if someone tries to sneak-touch your desk.</p>
+              <ul class="proj-bullets">
+                <li>LDR ambient light control</li>
+                <li>Tamper &amp; theft alert trigger</li>
+                <li>Low-cost &amp; energy-efficient</li>
+                <li>Built for homes, labs &amp; desks</li>
+              </ul>
+              <ul class="stack-pills">
+                <li>Arduino</li><li>LDR Sensor</li><li>Ultrasonic / Tamper</li><li>Alert System</li>
+              </ul>
+              <div class="proj-actions">
+                <a class="btn btn-solid" href="https://youtube.com/shorts/b-CNoBJwISk?feature=share" target="_blank" rel="noopener">Watch Working Short ↗</a>
+                <button type="button" class="btn btn-line" data-modal-img="/images/project-lamp-safety.jpg" data-modal-cap="Automatic Lamp &amp; Security-Theft Prevention Table — Prototype">Inspect Build Photos</button>
+              </div>
+            </div>
+
+            <div class="proj-sim">
+              <div class="sim-title">
+                <span>ARDUINO SMART LAMP &amp; SECURITY SIM</span>
+                <span id="sim-ldr-lbl">25% (Dark)</span>
+              </div>
+              <div class="lamp-stage is-lit" id="lamp-box">
+                <span class="lamp-bulb" aria-hidden="true"></span>
+                <div>
+                  <strong id="lamp-state" style="color:var(--ink);display:block;">LAMP ON — Auto Night Mode</strong>
+                  <span id="alarm-state" class="mono" style="color:var(--dim);font-size:0.62rem;">Security Table: Armed &amp; Safe</span>
+                </div>
+              </div>
+              <label class="mono" style="color:var(--dim);font-size:0.62rem;">
+                Room Brightness (LDR Sensor %)
+                <input id="sim-ldr" class="sim-slider" type="range" min="0" max="100" value="25" />
+              </label>
+              <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-solid" id="sim-tamper-btn">Test Table Tamper</button>
+                <button type="button" class="btn btn-line" id="sim-reset-btn">Reset Alarm</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- PROJECT 3: Multi-Agent & Personal AI Systems + Pipeline Simulator -->
+          <article class="proj-card reveal">
+            <div class="proj-info">
+              <span class="proj-tag">AI Engineering · NST Headstart 2026</span>
+              <h3>Personal &amp; Multi-Agent AI Systems</h3>
+              <p>Built through Newton School of Technology&rsquo;s Headstart tracks—designing both personal AI assistants and multi-agent systems where specialized agents collaborate to plan, verify, and execute tasks.</p>
+              <ul class="stack-pills">
+                <li>Personal AI Assistant</li><li>Multi-Agent Workflows</li><li>Task Orchestration</li><li>NST Headstart</li>
+              </ul>
+              <div class="proj-actions">
+                <button type="button" class="btn btn-solid" data-modal-img="/images/cert-multi-agent.jpg" data-modal-cap="NST Headstart — Build Multi Agent AI Systems">Multi-Agent Cert</button>
+                <button type="button" class="btn btn-line" data-modal-img="/images/cert-personal-ai.jpg" data-modal-cap="NST Headstart — Build your Personal AI Assistant">Personal AI Cert</button>
+              </div>
+            </div>
+
+            <div class="proj-sim">
+              <div class="sim-title">
+                <span>MULTI-AGENT MINI PIPELINE</span>
+                <span>3 AGENTS</span>
+              </div>
+              <div class="agent-chips">
+                <button type="button" class="agent-chip" data-prompt="smoke">Ask: Any magic smoke?</button>
+                <button type="button" class="agent-chip" data-prompt="hire">Ask: Why team up with Prakriti?</button>
+                <button type="button" class="agent-chip" data-prompt="superpower">Ask: Secret superpower?</button>
+              </div>
+              <div class="agent-pipe">
+                <div class="agent-node" id="ag-1">🤔 01 · Overthinker</div>
+                <div class="agent-node" id="ag-2">🛠️ 02 · Builder</div>
+                <div class="agent-node" id="ag-3">🤩 03 · Hype Agent</div>
+              </div>
+              <div class="agent-out" id="agent-out">Click any button above to watch 3 AI agents politely argue and produce an answer.</div>
+            </div>
+          </article>
+
+          <!-- PAIR: SCRATCHATHON & SPARK AR / BLENDER -->
+          <div class="proj-pair">
+            <article class="mini-proj reveal">
+              <div>
+                <span class="proj-tag">Games Hackathon · Sep 2026</span>
+                <h3 style="margin:8px 0;">SCRATCHATHON-2026</h3>
+                <p style="color:var(--dim);">Competed in the college-level Scratch Games Hackathon organised by Newton School of Technology on 22nd September 2026—turning interactive game loops into a live build.</p>
+              </div>
+              <div class="proj-actions">
+                <button type="button" class="btn btn-solid" data-modal-img="/images/cert-scratchathon.jpg" data-modal-cap="SCRATCHATHON-2026 — Newton School of Technology Games Hackathon">View Certificate</button>
+                <a class="btn btn-line" href="#arcade">Play Inspired Mini-Game ↓</a>
+              </div>
+            </article>
+
+            <article class="mini-proj reveal">
+              <div>
+                <span class="proj-tag">Self-Directed · 3D &amp; Spatial</span>
+                <h3 style="margin:8px 0;">Spark AR Projects &amp; Blender 3D</h3>
+                <p style="color:var(--dim);">Self-taught 3D modeling and augmented reality experiments—designing interactive camera experiences in Spark AR and 3D assets in Blender.</p>
+              </div>
+              <div class="proj-actions">
+                <a class="btn btn-solid" href="https://drive.google.com/drive/folders/1dY8hewlYXuzU40KWPREhWs2k6j7kxpJq?usp=sharing" target="_blank" rel="noopener">Open Spark AR &amp; Blender Vault ↗</a>
+              </div>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 03 PLAYABLE ARCADE MINI-GAME ── -->
+    <section id="arcade" class="section" data-sec="arcade">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="eyebrow mono"><span class="dot"></span>03 — Scratchathon-Inspired Arcade</p>
+          <h2 class="h2">Catch the Hardware!</h2>
+          <p class="lede">A 30-second mini-game right inside the portfolio. Slide the robotics tray with your mouse, finger, or arrow keys to catch components and dodge short-circuits.</p>
+        </header>
+
+        <div class="arcade-box reveal">
+          <div class="arcade-canvas-wrap">
+            <div class="arcade-hud">
+              <span>SCORE: <b id="arc-score">0</b></span>
+              <span>TIME: <b id="arc-time">30s</b></span>
+              <span>BEST: <b id="arc-best">0</b></span>
+            </div>
+            <canvas id="arcade-canvas" width="640" height="320"></canvas>
+          </div>
+
+          <div class="arcade-side">
+            <h3 class="h3">Controls &amp; Scoring</h3>
+            <ul class="arcade-legend">
+              <li><strong style="color:var(--mint);">● Ultrasonic / Arduino:</strong> +10 to +15 pts</li>
+              <li><strong style="color:var(--violet);">◆ AI Spark Core:</strong> +25 pts bonus</li>
+              <li><strong style="color:var(--coral);">✕ Short-Circuit Bug:</strong> -15 pts (dodge!)</li>
+            </ul>
+            <p class="mono" style="color:var(--dim);font-size:0.65rem;">Move: Mouse / Touch / ← → Arrow Keys</p>
+            <button type="button" class="btn btn-solid" id="arc-start">Start 30s Round</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 04 INTERACTIVE SKILL CIRCUIT BOARD ── -->
+    <section id="skills" class="section" data-sec="skills">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="eyebrow mono"><span class="dot"></span>04 — Skill Circuit Board</p>
+          <h2 class="h2">What I work with.</h2>
+          <p class="lede">Hover or tap any chip on the circuit board or category card to trace how hardware, AI, and creative craft connect.</p>
+        </header>
+
+        <div class="circuit-wrap">
+          <div class="circuit-board reveal">
+            <svg class="wire-svg" viewBox="0 0 800 500"></svg>
+            <svg class="chip-svg" viewBox="0 0 800 500"></svg>
+            <p class="circuit-tip mono">Tap or hover any chip to energize its traces…</p>
+          </div>
+
+          <div class="skill-cards reveal">
+            <div class="skill-card" data-grp="hw">
+              <h3 class="mono"><span>01</span>Robotics &amp; Hardware</h3>
+              <ul><li>Embedded Systems</li><li>Arduino</li><li>Ultrasonic Sensors</li><li>Load Cells</li><li>LDR Automation</li><li>Control Loops</li></ul>
+            </div>
+            <div class="skill-card" data-grp="ai">
+              <h3 class="mono"><span>02</span>AI &amp; Agents</h3>
+              <ul><li>Personal AI Assistants</li><li>Multi-Agent AI</li><li>Intelligent Automation</li><li>Problem Solving</li></ul>
+            </div>
+            <div class="skill-card" data-grp="creative">
+              <h3 class="mono"><span>03</span>3D, AR &amp; Games</h3>
+              <ul><li>Spark AR</li><li>Blender 3D</li><li>Scratch Game Dev</li><li>Rapid Prototyping</li></ul>
+            </div>
+            <div class="skill-card" data-grp="lead">
+              <h3 class="mono"><span>04</span>Leadership &amp; Arts</h3>
+              <ul><li>National Youth Parliament</li><li>MUN (AIESEC)</li><li>Siyaahi Handwriting</li><li>Singing &amp; Fine Arts</li></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 05 MILESTONES, CERTIFICATES & PROOFS ── -->
+    <section id="log" class="section" data-sec="log">
+      <div class="wrap">
+        <header class="sec-head">
+          <p class="eyebrow mono"><span class="dot"></span>05 — Achievements &amp; Proofs</p>
+          <h2 class="h2">Milestones over the years.</h2>
+          <p class="lede">From ATL Marathon state recognition and a secured patent to NST AI certifications and co-curricular honors.</p>
+        </header>
+
+        <ol class="timeline">
+          <li class="t-item reveal">
+            <p class="t-when mono">2026</p>
+            <div class="t-what">
+              <h3>Newton School of Technology — AI &amp; Scratchathon-2026</h3>
+              <p>Certified in <em>Build your Personal AI Assistant</em> and <em>Build Multi Agent AI Systems</em> (Headstart), plus competed in <em>SCRATCHATHON-2026</em> on 22 Sep 2026.</p>
+            </div>
+          </li>
+          <li class="t-item reveal">
+            <p class="t-when mono">2024 – 25</p>
+            <div class="t-what">
+              <h3>Patent Secured · Skill Expo Regional · Hackathon</h3>
+              <p>Secured a patent milestone alongside Regional Skill Expo and hackathon showcases.</p>
+            </div>
+          </li>
+          <li class="t-item reveal">
+            <p class="t-when mono">2023 – 24</p>
+            <div class="t-what">
+              <h3>Star Achiever Award · MUN (AIESEC) · NYP Speaking</h3>
+              <p>Honored with the Star Achiever Award at Hansraj Public School, served on the MUN Organising Committee (AIESEC), and spoke at the National Youth Parliament.</p>
+            </div>
+          </li>
+          <li class="t-item reveal">
+            <p class="t-when mono">2022 – 23</p>
+            <div class="t-what">
+              <h3>National Youth Parliament &amp; CBSE Guidance Festival</h3>
+              <p>Event organisation and participation at NYP&rsquo;s and the National Guidance Festival by CBSE &amp; Lifology Foundation.</p>
+            </div>
+          </li>
+          <li class="t-item reveal">
+            <p class="t-when mono">2021 – 22</p>
+            <div class="t-what">
+              <h3>ATL Marathon Top 10 (State Level) · Tinkerpreneur</h3>
+              <p>Top 10 Teams State Level Recognition in ATL Marathon (NITI Aayog), ATL Tinkerpreneur Summer Bootcamp, and Effervescence Project Completion.</p>
+            </div>
+          </li>
+        </ol>
+
+        <div class="cert-gallery reveal">
+          <button type="button" class="cert-card" data-modal-img="/images/cert-personal-ai.jpg" data-modal-cap="NST Headstart — Build your Personal AI Assistant">
+            <img src="/images/cert-personal-ai.jpg" alt="Personal AI Assistant Certificate" loading="lazy" />
+            <div class="cert-cap"><strong>Personal AI Assistant</strong><span class="mono">NST Headstart · Click to zoom</span></div>
+          </button>
+          <button type="button" class="cert-card" data-modal-img="/images/cert-multi-agent.jpg" data-modal-cap="NST Headstart — Build Multi Agent AI Systems">
+            <img src="/images/cert-multi-agent.jpg" alt="Multi Agent AI Systems Certificate" loading="lazy" />
+            <div class="cert-cap"><strong>Multi-Agent AI Systems</strong><span class="mono">NST Headstart · Click to zoom</span></div>
+          </button>
+          <button type="button" class="cert-card" data-modal-img="/images/cert-scratchathon.jpg" data-modal-cap="SCRATCHATHON-2026 — Games Hackathon">
+            <img src="/images/cert-scratchathon.jpg" alt="Scratchathon 2026 Certificate" loading="lazy" />
+            <div class="cert-cap"><strong>SCRATCHATHON-2026</strong><span class="mono">NST Games Hackathon · Click to zoom</span></div>
+          </button>
+        </div>
+
+        <h3 class="h3" style="margin-top:46px;">Extra-Curricular &amp; Master Proofs</h3>
+        <div class="flights reveal">
+          <a href="https://drive.google.com/file/d/1mSs_EEQKVGTVDkUaiixhzE8kI4RtAuIi/view?usp=sharing" target="_blank" rel="noopener">
+            <span class="f-name">Handwriting — Siyaahi</span>
+            <span class="f-desc">Competition recognition for handwriting &amp; presentation.</span>
+            <span class="f-meta mono">View Proof ↗</span>
+          </a>
+          <a href="https://drive.google.com/file/d/1KmzDN-HItLdd73Wxd67rLKhzpsxvRRUW/view?usp=sharing" target="_blank" rel="noopener">
+            <span class="f-name">Merit Certificate — KRUU</span>
+            <span class="f-desc">Merit certificate for creative problem solving.</span>
+            <span class="f-meta mono">View Proof ↗</span>
+          </a>
+          <a href="https://drive.google.com/file/d/17IIRtHmCQoeVPxkw8WbwpQcvwCHDPC9f/view?usp=sharing" target="_blank" rel="noopener">
+            <span class="f-name">Cyber Smart</span>
+            <span class="f-desc">Digital safety &amp; cyber awareness certification.</span>
+            <span class="f-meta mono">View Proof ↗</span>
+          </a>
+          <a href="https://drive.google.com/file/d/1HsGkoRfVT_lGp8l3WgU0ZhEHRX3wMaLS/view?usp=sharing" target="_blank" rel="noopener">
+            <span class="f-name">Singing Competition</span>
+            <span class="f-desc">Vocal performance achievement &amp; certificate.</span>
+            <span class="f-meta mono">View Proof ↗</span>
+          </a>
+          <a href="https://drive.google.com/drive/folders/1dECb1QDWZ8P20HLErRqAfcdgXyNAqoSR?usp=sharing" target="_blank" rel="noopener">
+            <span class="f-name">Drawings Collection</span>
+            <span class="f-desc">Original artwork, sketches &amp; creative illustrations.</span>
+            <span class="f-meta mono">Open Folder ↗</span>
+          </a>
+          <a href="https://drive.google.com/drive/folders/1GTdteekuoNFdHCvelykhEioDbZtclPCx?usp=sharing" target="_blank" rel="noopener">
+            <span class="f-name">Master Proofs of Work</span>
+            <span class="f-desc">Full archive of awards, patent &amp; ATL Marathon proofs.</span>
+            <span class="f-meta mono">Open Vault ↗</span>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 06 CONNECT ── -->
+    <section id="contact" class="section" data-sec="contact">
+      <div class="wrap">
+        <div class="contact-box reveal">
+          <p class="eyebrow mono"><span class="dot"></span>06 — Connect</p>
+          <h2 class="h2">Let&rsquo;s build something real.</h2>
+          <blockquote class="reflection">
+            &ldquo;This is only the beginning. The work presented here reflects where I am today—but not where I&rsquo;ll stop. I aim to keep learning, improving, and pushing beyond limits.&rdquo;
+          </blockquote>
+          <div class="channel">
+            <a class="email" href="mailto:18prakriti2008@gmail.com">18prakriti2008@gmail.com</a>
+            <button type="button" class="btn btn-line copy" data-copy="18prakriti2008@gmail.com">Copy Email</button>
+            <button type="button" class="btn btn-line copy" data-copy="+91 8360975887">+91 8360975887</button>
+          </div>
+          <div class="socials">
+            <a class="btn btn-solid" href="https://www.linkedin.com/in/prakriti-sharma-a52056401/" target="_blank" rel="noopener">LinkedIn ↗</a>
+            <a class="btn btn-line" href="https://drive.google.com/drive/folders/1GTdteekuoNFdHCvelykhEioDbZtclPCx?usp=sharing" target="_blank" rel="noopener">Proofs of Work ↗</a>
+            <button type="button" class="btn btn-line" id="highfive-btn">Send High-Five ✦</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-in mono">
+      <span>Panchkula, Haryana · Prakriti Sharma</span>
+      <span>100% Teal · Zero Arduinos harmed</span>
+      <a href="#top">Back to top ↑</a>
+    </div>
+  </footer>
+
+  <!-- ── LIGHTBOX MODAL ── -->
+  <div class="modal" id="lightbox" hidden role="dialog" aria-modal="true" aria-labelledby="modal-cap-txt">
+    <div class="modal-box">
+      <button type="button" class="modal-close" aria-label="Close modal">&times;</button>
+      <img class="modal-img" src="" alt="" />
+      <div class="modal-cap">
+        <span id="modal-cap-txt" class="mono" style="color:var(--ink);font-size:0.72rem;"></span>
+      </div>
+    </div>
+  </div>
+
+  <p class="toast mono" role="status" aria-live="polite"></p>
+  <canvas class="fx" aria-hidden="true"></canvas>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
